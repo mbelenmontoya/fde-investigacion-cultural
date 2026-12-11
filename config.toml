@@ -3,7 +3,7 @@
 
 # Proveedor activo: openai, anthropic, google o groq.
 # Tambien podes elegirlo al correr:  python src/motor.py --proveedor google
-proveedor = "groq"
+proveedor = "google"
 
 [motor]
 max_reintentos_validacion = 1    # la consigna pide un solo reintento

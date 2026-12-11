@@ -36,12 +36,9 @@ def falta_clave(nombre: str) -> str | None:
     return None if os.getenv(variable) else variable
 
 
-# --- La única función que usa el motor ----------------------------------------
-def llamar_modelo(sistema: str, mensajes: list[dict], proveedor: str) -> tuple[str, int, int]:
-    """Manda el prompt al proveedor elegido y devuelve (texto, tokens_entrada, tokens_salida).
-
-    mensajes usa el formato de OpenAI: [{"role": "user" o "assistant", "content": "..."}].
-    """
+# --- La función que usa el motor ----------------------------------------------
+def _despachar(sistema, mensajes, proveedor):
+    """Devuelve (texto, tokens_entrada, tokens_salida, usage_crudo) del proveedor elegido."""
     datos = datos_proveedor(proveedor)
     if proveedor == "openai":
         return _llamar_openai(datos, sistema, mensajes)
@@ -54,6 +51,26 @@ def llamar_modelo(sistema: str, mensajes: list[dict], proveedor: str) -> tuple[s
     raise ValueError(f"Proveedor desconocido: {proveedor}")
 
 
+def llamar_modelo(sistema: str, mensajes: list[dict], proveedor: str) -> tuple[str, int, int]:
+    """Manda el prompt al proveedor elegido y devuelve (texto, tokens_entrada, tokens_salida).
+
+    mensajes usa el formato de OpenAI: [{"role": "user" o "assistant", "content": "..."}].
+    """
+    return _despachar(sistema, mensajes, proveedor)[:3]
+
+
+def llamar_modelo_detallado(sistema: str, mensajes: list[dict],
+                            proveedor: str) -> tuple[str, int, int, object]:
+    """Igual que llamar_modelo pero suma el objeto `usage` crudo del proveedor.
+
+    Es de donde salen los tokens que registra el motor: tokens_entrada y tokens_salida
+    se leen de este objeto (en OpenAI/Groq `prompt_tokens`/`completion_tokens`, en
+    Anthropic `input_tokens`/`output_tokens`, en Google `usage_metadata`). Sirve para
+    mostrar la evidencia del origen de los tokens (ver src/rag/demo_usage.py).
+    """
+    return _despachar(sistema, mensajes, proveedor)
+
+
 # --- Un adaptador por proveedor ----------------------------------------------------
 def _llamar_openai(datos, sistema, mensajes):
     cliente = OpenAI(timeout=TIMEOUT)  # lee OPENAI_API_KEY
@@ -63,7 +80,7 @@ def _llamar_openai(datos, sistema, mensajes):
         response_format={"type": "json_object"},  # pide JSON válido
     )
     uso = respuesta.usage
-    return respuesta.choices[0].message.content or "", uso.prompt_tokens, uso.completion_tokens
+    return respuesta.choices[0].message.content or "", uso.prompt_tokens, uso.completion_tokens, uso
 
 
 def _llamar_groq(datos, sistema, mensajes):
@@ -75,7 +92,7 @@ def _llamar_groq(datos, sistema, mensajes):
         response_format={"type": "json_object"},
     )
     uso = respuesta.usage
-    return respuesta.choices[0].message.content or "", uso.prompt_tokens, uso.completion_tokens
+    return respuesta.choices[0].message.content or "", uso.prompt_tokens, uso.completion_tokens, uso
 
 
 def _llamar_anthropic(datos, sistema, mensajes):
@@ -87,7 +104,8 @@ def _llamar_anthropic(datos, sistema, mensajes):
         messages=mensajes,
     )
     texto = "".join(b.text for b in respuesta.content if b.type == "text")
-    return texto, respuesta.usage.input_tokens, respuesta.usage.output_tokens
+    uso = respuesta.usage
+    return texto, uso.input_tokens, uso.output_tokens, uso
 
 
 def a_formato_google(mensajes: list[dict]) -> list[dict]:
@@ -111,7 +129,7 @@ def _llamar_google(datos, sistema, mensajes):
     uso = respuesta.usage_metadata
     # Si el modelo "piensa" antes de responder, esos tokens también se cobran como salida.
     tokens_salida = (uso.candidates_token_count or 0) + (uso.thoughts_token_count or 0)
-    return respuesta.text or "", uso.prompt_token_count or 0, tokens_salida
+    return respuesta.text or "", uso.prompt_token_count or 0, tokens_salida, uso
 
 
 # --- Errores de API: cada SDK los llama distinto, el motor los agrupa en 4 --------
