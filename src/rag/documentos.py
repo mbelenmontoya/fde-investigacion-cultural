@@ -22,7 +22,7 @@ RAIZ = Path(__file__).resolve().parent.parent.parent
 CARPETA_DOCS = RAIZ / "documentos"
 
 # Roles posibles en el caso. La operadora ve todo; cada cliente ve solo su cuenta.
-ROLES = ("operadora", "cliente_hara", "cliente_veil")
+ROLES = ("operadora", "cliente_hara", "cliente_bechus")
 
 
 def _parsear_front_matter(texto: str) -> tuple[dict, str]:

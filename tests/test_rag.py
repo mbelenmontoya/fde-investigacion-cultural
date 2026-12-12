@@ -20,7 +20,7 @@ from responder import armar_prompt, responder  # noqa: E402
 from simulado_rag import simulado_rag  # noqa: E402
 
 PLAYBOOK = "Playbook interno de Automa (confidencial)"
-VEIL = "Perfil de marca — Veil & Bruce"
+BECHUS = "Perfil de marca — Bechu's Craft"
 HARA = "Perfil de marca — Hara Vital"
 
 
@@ -53,18 +53,18 @@ def test_rol_cliente_hara_ve_su_marca(coleccion):
     assert HARA in _docs(res)
 
 
-def test_rol_cliente_veil_ve_su_marca_y_no_la_de_hara(coleccion):
-    res = buscar(coleccion, "tono de voz de la marca", "cliente_veil")
+def test_rol_cliente_bechus_ve_su_marca_y_no_la_de_hara(coleccion):
+    res = buscar(coleccion, "tono de voz de la marca", "cliente_bechus")
     docs = _docs(res)
-    assert VEIL in docs
-    assert HARA not in docs  # cliente_veil nunca ve la cuenta de Hara
+    assert BECHUS in docs
+    assert HARA not in docs  # cliente_bechus nunca ve la cuenta de Hara
 
 
 # --- No-fuga: ni en resultados ni en el prompt -------------------------------
 def test_cliente_hara_no_recibe_documento_restringido_en_resultados(coleccion):
     # Pregunta apuntada directamente al playbook y al perfil de otra cuenta.
     for consulta, restringido in [("cómo decide el agente cuándo refutar", PLAYBOOK),
-                                  ("tono de voz de Veil and Bruce", VEIL)]:
+                                  ("tono de voz de Bechu's Craft", BECHUS)]:
         res = buscar(coleccion, consulta, "cliente_hara")
         assert restringido not in _docs(res)
 

@@ -1,13 +1,13 @@
-# Evidencia de búsqueda híbrida (top-4)
+# Evidencia de búsqueda híbrida (top-5)
 
-Embedding: offline (hashing)
+Embedding: ChromaDB por defecto (semántico)
 
-Posición del documento esperado en cada búsqueda (— = no aparece en el top-k).
+Posición del fragmento que contiene el token exacto en cada búsqueda (— = no aparece en el top-k).
 
-| Consulta | Clase | Esperado | Híbrida | Solo vectorial | Híbrida gana |
-|---|---|---|---|---|---|
-| `HARA-BIENESTAR-2026` | código de campaña | Perfil de marca — Hara Vital | 1 | 1 | no |
-| `Raíz Calma` | nombre de producto | Perfil de marca — Hara Vital | 1 | 1 | no |
-| `Fiesta Nacional del Sol` | nombre propio exacto | Calendario de efemérides — Argentina 2026 | 1 | 1 | no |
+| Consulta | Clase | Híbrida | Solo vectorial | Híbrida gana |
+|---|---|---|---|---|
+| `RC-7310` | código de producto (distractor: índice de códigos INV-00xx) | 1 | 2 | sí ✓ |
+| `SV-3705` | código de producto (distractor: índice de códigos INV-00xx) | 1 | 3 | sí ✓ |
+| `HN-9920` | código de producto (distractor: índice de códigos INV-00xx) | 1 | 1 | no |
 
-> Nota: con el embedding offline (lexical) la vectorial también acierta. Para la evidencia del PDF corré `python src/rag/evidencia.py` (sin --offline).
+Consultas donde la híbrida le gana a la solo vectorial: 2 de 3.

@@ -119,7 +119,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Responder una consulta con fuentes")
     parser.add_argument("consulta")
     parser.add_argument("--usuario", default="cliente_hara",
-                        help="rol: operadora, cliente_hara o cliente_veil")
+                        help="rol: operadora, cliente_hara o cliente_bechus")
     parser.add_argument("--proveedor", choices=PROVEEDORES)
     parser.add_argument("--simulado", action="store_true", help="sin API key, modelo simulado")
     parser.add_argument("--offline", action="store_true", help="embedding local sin descarga")

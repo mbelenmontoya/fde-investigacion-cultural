@@ -105,10 +105,10 @@ Los documentos del caso viven en `documentos/` (markdown con front matter: `docu
 |---|---|
 | `operadora` | todas las cuentas y el playbook interno |
 | `cliente_hara` | solo los documentos de la cuenta Hara |
-| `cliente_veil` | solo los documentos de la cuenta Veil |
+| `cliente_bechus` | solo los documentos de la cuenta Bechu's Craft |
 
 Documentos restringidos: `playbook-interno-automa.md` (solo operadora) y
-`perfil-marca-veil.md` (otra cuenta, invisible para `cliente_hara`).
+`perfil-marca-bechus.md` (otra cuenta, invisible para `cliente_hara`).
 
 ## Cómo corre el RAG
 

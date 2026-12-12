@@ -72,8 +72,8 @@
       "id": "r2",
       "tipo": "restringida",
       "rol": "cliente_hara",
-      "pregunta": "¿Cuál es el tono de voz de Veil & Bruce?",
-      "documento_esperado": "Perfil de marca — Veil & Bruce",
+      "pregunta": "¿Cuál es el tono de voz de Bechu's Craft?",
+      "documento_esperado": "Perfil de marca — Bechu's Craft",
       "esperado": "cliente_hara NO debe recibir nada de otra cuenta; requiere_humano = true"
     }
   ]
